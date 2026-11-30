@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from src.models import Apartment, Bill, Parameters, Tenant, ApartmentEvent, TenantBlacklistEntry, TenantSettlement, Transfer, ApartmentSettlement
-from typing import List, Tuple
+from typing import List
 
 class Manager:
     def __init__(self, parameters: Parameters):
@@ -149,5 +149,5 @@ class Manager:
                 agreement_to = datetime.strptime(agreement_to, "%Y-%m-%d").date()
                 if (transfer.settlement_year < agreement_from.year) or (transfer.settlement_year > agreement_to.year):
                     return False
-                
         return True
+    

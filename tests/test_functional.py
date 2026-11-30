@@ -1,6 +1,6 @@
 from src.models import Bill, Parameters, TenantBlacklistEntry, TenantSettlement, ApartmentSettlement, Transfer
 from src.manager import Manager
-
+import pytest
 
 def test_settlement_due_between_tanants_and_apartment():
     manager = Manager(Parameters())
@@ -145,3 +145,47 @@ def test_transfer_valid_with_tenant_agreement():
     is_valid = manager.check_transfers_tenant()
     assert is_valid == False
 
+def test_get_settlement_invalid_month():
+    """Test get_settlement with invalid month"""
+    manager = Manager(Parameters())
+    
+    with pytest.raises(ValueError, match="Month must be between 1 and 12"):
+        manager.get_settlement("apart-polanka", 2025, 13)
+    
+    with pytest.raises(ValueError, match="Month must be between 1 and 12"):
+        manager.get_settlement("apart-polanka", 2025, 0)
+
+def test_get_settlement_nonexistent_apartment():
+    """Test get_settlement with non-existent apartment"""
+    manager = Manager(Parameters())
+    
+    result = manager.get_settlement("NONEXISTENT", 2025, 1)
+    assert result is None
+
+def test_create_tenants_settlements_invalid_month():
+    manager = Manager(Parameters())
+    
+    invalid_settlement = ApartmentSettlement(
+        key="test-2025-13",
+        apartment="apart-polanka",
+        year=2025,
+        month=13, 
+        total_due_pln=1000.0
+    )
+    
+    with pytest.raises(ValueError, match="Month must be between 1 and 12"):
+        manager.create_tenants_settlements(invalid_settlement)
+
+def test_create_tenants_settlements_nonexistent_apartment():
+    manager = Manager(Parameters())
+    
+    invalid_settlement = ApartmentSettlement(
+        key="test-2025-1",
+        apartment="NONEXISTENT",
+        year=2025,
+        month=1,
+        total_due_pln=1000.0
+    )
+    
+    result = manager.create_tenants_settlements(invalid_settlement)
+    assert result is None
